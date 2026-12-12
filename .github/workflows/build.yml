@@ -16,13 +16,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unpack ZIP if uploaded directly
+      - name: Unpack latest ZIP
         run: |
-          for z in *.zip; do
-            if [ -f "$z" ]; then
-              unzip -o "$z"
-            fi
-          done
+          ZIP_FILE=$(ls -1 *v3*.zip *v2*.zip *.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Unpacking $ZIP_FILE"
+            unzip -o "$ZIP_FILE"
+          fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -44,8 +44,10 @@ jobs:
           fi
           PROJECT_DIR=$(dirname "$BUILD_FILE")
           cd "$PROJECT_DIR"
-          sed -i 's/loom_version=1\.14\.10/loom_version=1.19.3/g' gradle.properties || true
+          sed -i 's/loom_version=.*/loom_version=1.19.4/g' gradle.properties || true
           sed -i 's/0\.141\.4+1\.21\.11/0.141.7+1.21.11/g' gradle.properties || true
+          echo "" >> gradle.properties
+          echo "loom.ignoreDependencyLoomVersionValidation=true" >> gradle.properties
           gradle test build --no-daemon
 
       - name: Upload compiled Mod JAR artifact
@@ -53,5 +55,4 @@ jobs:
         with:
           name: realistic-ai-voice-changer-1.21.11-jar
           path: "**/build/libs/*.jar"
-          
           
