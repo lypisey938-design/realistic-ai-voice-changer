@@ -30,10 +30,10 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Set up Gradle 9.2.1
+      - name: Set up Gradle 9.4.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.1'
+          gradle-version: '9.4.1'
 
       - name: Run unit tests and build Fabric Mod JAR
         run: |
@@ -44,10 +44,8 @@ jobs:
           fi
           PROJECT_DIR=$(dirname "$BUILD_FILE")
           cd "$PROJECT_DIR"
-          sed -i 's/loom_version=.*/loom_version=1.19.4/g' gradle.properties || true
+          sed -i 's/loom_version=.*/loom_version=1.19.3/g' gradle.properties || true
           sed -i 's/0\.141\.4+1\.21\.11/0.141.7+1.21.11/g' gradle.properties || true
-          echo "" >> gradle.properties
-          echo "loom.ignoreDependencyLoomVersionValidation=true" >> gradle.properties
           gradle test build --no-daemon
 
       - name: Upload compiled Mod JAR artifact
